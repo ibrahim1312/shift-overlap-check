@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 def main():
     parser = argparse.ArgumentParser(description='Check a staff or resource schedule CSV for overlapping bookings across time zones.')
     parser.add_argument("schedule", type=Path)
+    parser.add_argument("--check", action="store_true", help="Exit 2 when the report contains findings")
     args = parser.parse_args()
 
     def parse_time(value):
@@ -42,6 +43,8 @@ def main():
             active.append((end, row))
     report = {"conflicts": conflicts}
     print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
+    if args.check and (conflicts):
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":
